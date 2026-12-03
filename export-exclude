@@ -1,0 +1,13 @@
+data/
+*.sock
+seen.json
+view.json
+window.json
+shared.json
+update-notes*
+layouts/.state/
+mods/*/cache/
+mods/jira/config.json
+*.d.ts
+.DS_Store
+.git/

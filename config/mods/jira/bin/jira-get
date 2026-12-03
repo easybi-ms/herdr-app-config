@@ -1,0 +1,16 @@
+#!/bin/bash
+# Usage: jira-get <site> <email> <api-path> [name=value ...]   (each pair is URL-encoded as a query param)
+# Token: Keychain (service herdr-jira), else ~/.atlassian-token; handed to curl via a config fd so it never shows up in `ps`.
+set -euo pipefail
+site=$1 email=$2 path=$3; shift 3
+token=$(/usr/bin/security find-generic-password -s herdr-jira -w 2>/dev/null) \
+  || token=$(tr -d '[:space:]' < "$HOME/.atlassian-token" 2>/dev/null) \
+  || { echo "NO_TOKEN" >&2; exit 3; }
+[ -n "$token" ] || { echo "NO_TOKEN" >&2; exit 3; }
+params=()
+for pair in "$@"; do params+=(--data-urlencode "$pair"); done
+exec /usr/bin/curl -sS --fail-with-body --max-time 20 -G \
+  --config <(printf 'user = "%s:%s"\n' "$email" "$token") \
+  -H 'Accept: application/json' \
+  ${params[@]+"${params[@]}"} \
+  "$site$path"

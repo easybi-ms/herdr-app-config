@@ -1,0 +1,8 @@
+{
+  "site": "https://your-org.atlassian.net",
+  "email": "you@example.com",
+  "projects": {
+    "/path/to/repo": "KEY",
+    "/path/to/other-repo": { "key": "KEY2", "sprint": "none" }
+  }
+}

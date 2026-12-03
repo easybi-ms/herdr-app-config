@@ -1,0 +1,31 @@
+#!/bin/bash
+# Usage: jira-icon <site> <email> <icon-url>   Prints the cached file's path relative to ~/.config/herdr-app.
+# Credentials go only to <site>'s own host; avatar CDNs, Gravatar and imgur are fetched anonymously.
+set -euo pipefail
+site=$1 email=$2 url=$3
+[[ $url == https://* ]] || { echo "not https: $url" >&2; exit 2; }
+cache_dir="$HOME/.config/herdr-app/mods/jira/cache"
+mkdir -p "$cache_dir"
+name=$(printf '%s' "$url" | /usr/bin/shasum -a 1 | cut -c1-16)
+existing=$(ls "$cache_dir/$name".* 2>/dev/null | head -n1 || true)
+if [ -n "$existing" ]; then echo "mods/jira/cache/$(basename "$existing")"; exit 0; fi
+site_host=${site#https://}; site_host=${site_host%%/*}
+url_host=${url#https://}; url_host=${url_host%%/*}
+tmp="$cache_dir/.$name.part"
+fetch=(/usr/bin/curl -sSL --fail --max-time 20 -o "$tmp" -w '%{content_type}')
+if [ "$url_host" = "$site_host" ]; then
+  token=$(/usr/bin/security find-generic-password -s herdr-jira -w 2>/dev/null) \
+    || token=$(tr -d '[:space:]' < "$HOME/.atlassian-token" 2>/dev/null) \
+    || { echo "NO_TOKEN" >&2; exit 3; }
+  type=$("${fetch[@]}" --config <(printf 'user = "%s:%s"\n' "$email" "$token") "$url")
+else
+  type=$("${fetch[@]}" "$url")
+fi
+case "$type" in
+  *svg*) ext=svg ;;
+  *png*) ext=png ;;
+  *jpeg*|*jpg*) ext=jpg ;;
+  *) rm -f "$tmp"; echo "unsupported type: $type" >&2; exit 4 ;;
+esac
+mv "$tmp" "$cache_dir/$name.$ext"
+echo "mods/jira/cache/$name.$ext"
