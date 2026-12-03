@@ -5,6 +5,7 @@
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-7E9CD8)](LICENSE)
 [![Herdr app 0.1.18](https://img.shields.io/badge/Herdr%20app-0.1.18-98BB6C)](https://herdr.dev)
 [![Platform: macOS](https://img.shields.io/badge/platform-macOS-957FB8)](#compatibility)
+[![Latest release](https://img.shields.io/github/v/release/easybi-ms/herdr-app-config?color=D27E99)](https://github.com/easybi-ms/herdr-app-config/releases)
 [![Last commit](https://img.shields.io/github/last-commit/easybi-ms/herdr-app-config?color=E6C384)](https://github.com/easybi-ms/herdr-app-config/commits/main)
 
 A ready-made Herdr app setup: 33 mods, five layouts, themes, key bindings and settings. Run one script and Herdr looks and works like this.
@@ -48,7 +49,7 @@ git pull
 
 | Path | What |
 |---|---|
-| `config/mods/` | Panels, sidebars, dialogs and overlays: agents, spaces, tabs, git, files, changes, docker, jira, assistant, k9s, worktrees, a Windows 98 theme and more |
+| `config/mods/` | 33 mods, listed [below](#mods) |
 | `config/layouts/` | `glass`, `glass-profile` (the default), `main`, `terminals`, `win98` |
 | `config/themes/`, `backgrounds/`, `icons/`, `frame/` | Looks |
 | `config/keys.json` | Key bindings. The `help` mod lists them (prefix + `?`) |
@@ -56,23 +57,61 @@ git pull
 | `examples/shared.json` | Starting layout, side panels and agent launchers |
 | `examples/jira-config.json` | Template for the Jira mod |
 
-## Mods that need setup
+## Mods
 
-Most mods work out of the box. These don't:
+Source says where a mod came from: `herdr` ships with the Herdr app, `derived` is a modified copy of a shipped mod, `added` is new in this repo. Needs is empty when the mod runs on Herdr alone.
 
-`jira` needs your Atlassian site, email and an API token. Open the panel and fill in the form, or copy `examples/jira-config.json` to `~/.config/herdr-app/mods/jira/config.json` and edit it. The form saves the token in the macOS Keychain under `herdr-jira`; without Keychain it reads `~/.atlassian-token`. The `projects` map ties repo folders to Jira project keys, so the panel shows the board for the space you're in.
+| Mod | What it does | Source | Needs |
+|---|---|---|---|
+| `agents` | Sidebar list of running agents, grouped or by priority. Sub-agents roll up into their parent | herdr | |
+| `agents-profile` | `agents` for the `glass-profile` layout | derived | |
+| `assistant` | Today's calendar and a todo list | added | Assistant plugin, see below |
+| `changes` | Uncommitted changes in the focused repo | herdr | git |
+| `confirm` | "Are you sure?" dialog before destructive actions | herdr | |
+| `docker` | Compose services of the focused repo, with a status bar toggle | added | Docker |
+| `done-sound` | Plays the done sound when an agent finishes while you're watching it | added | |
+| `files` | File browser for the focused pane's folder, with read-only previews | herdr | |
+| `folder-name` | Dialog that names a sidebar folder | added | |
+| `git` | Branches, pull requests and GitButler status for the focused repo | added | git. Optional: `gh` for pull requests, `but` for GitButler |
+| `glass-spaces` | `spaces` for the glass layouts | derived | git |
+| `help` | Filterable list of key bindings (prefix + `?`) | herdr | |
+| `jira` | Jira issues for the project tied to the current space | added | Jira site, email and API token, see below |
+| `k9s` | Pick a kubeconfig and open k9s in a new tab | added | k9s |
+| `machine-add` | Add remote machines from `~/.ssh/config` | herdr | SSH, `herdr-core` on the remote |
+| `menu` | Right-click menus for panes, tabs and spaces | herdr | |
+| `new-menu` | New tab menu with agent launchers for each machine | herdr | |
+| `pane` | Pane header: program icon, title, folder, agent status, split, zoom and close | herdr | |
+| `peek` | Bar on top of a peeked sub-agent | herdr | |
+| `picker` | Tab switcher. Spaces that need you come first | herdr | |
+| `prompt` | Text input dialog | herdr | |
+| `ralph` | Progress of a running `ralph-loop.sh` from its iteration logs | added | A `ralph-loop.sh` loop |
+| `spaces` | Spaces sidebar: colored avatars, worktrees, branch ahead/behind | herdr | git |
+| `tabs` | Tab bar. Unnamed tabs follow their agent's title | herdr | |
+| `tabs-profile` | `tabs` that remembers the side panel per space. No layout uses it yet | derived | |
+| `terminals-bar` | Top bar of the `terminals` layout | herdr | |
+| `terminals-pane` | Pane header of the `terminals` layout | herdr | |
+| `toast` | Look of notifications | herdr | |
+| `wallpaper-sync` | Uses your macOS desktop picture as the layout background | added | macOS |
+| `win98` | The whole Windows 98 layout: taskbar, Start menu, desktop, Minesweeper, Solitaire | herdr | |
+| `workspace-chrome` | Sidebar frame that folds into a rail | herdr | |
+| `workspace-status` | Status bar | herdr | |
+| `worktree` | Create, open and remove git worktrees | herdr | git |
 
-`assistant` shows today's calendar and a todo list from a Herdr plugin at `~/.config/herdr/plugins/local/assistant` (`TODO.md` and `bin/agenda`). That plugin isn't part of this repo, so without it the panel stays empty. Hide it or point the paths at the top of `mods/assistant/main.js` somewhere else.
+### Jira
 
-`docker` and `k9s` need Docker and k9s installed.
+Open the panel and fill in the form, or copy `examples/jira-config.json` to `~/.config/herdr-app/mods/jira/config.json` and edit it. The form saves the token in the macOS Keychain under `herdr-jira`; without Keychain it reads `~/.atlassian-token`. The `projects` map ties repo folders to Jira project keys, so the panel shows the board for the space you're in.
 
-`machine-add` adds remote machines from `~/.ssh/config`. The remote needs `herdr-core`.
+### Assistant
+
+The panel reads `TODO.md` and `bin/agenda` from a Herdr plugin at `~/.config/herdr/plugins/local/assistant`. That plugin isn't part of this repo, so without it the panel stays empty. Hide it or point the paths at the top of `mods/assistant/main.js` somewhere else.
 
 ## Publishing your own
 
 `export.sh` copies your live `~/.config/herdr-app` into `config/` and leaves out what shouldn't be public: runtime state, open workspace paths, your spaces and folders, caches, the Jira config with your email, and the `*.d.ts` editor type files. The list is in `export-exclude`. Put extra paths, such as a mod you'd rather keep to yourself, in `export-exclude.local`, which git ignores. The script also drops any layout block that points at a mod it left out.
 
 Check `git diff` before you push. The exclude list covers known state files, not whatever a mod decides to write.
+
+To cut a release, commit and push, then run `./release.sh v0.2.0`. It tags the commit and creates a GitHub release whose notes list the commits since the previous tag. It needs `gh`.
 
 ## License
 
